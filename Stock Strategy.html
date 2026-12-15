@@ -5,7 +5,7 @@
 <head>
 <meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
 <title>萊恩起漲手札</title>
-<meta content="368" name="app-version"/>
+<meta content="369" name="app-version"/>
 <script id="startup-performance-bootstrap">
 window.__ryanStartupPerf={start:performance.now(),localReady:0,firstRender:0,cloudStart:0,cloudEnd:0,cloudOk:null};
 </script>
@@ -7031,6 +7031,49 @@ body > #filter-tag-panel.mobile-filter-tag-modal .tag-filter-live-summary,body >
     font-size:9.5px;
     min-height:24px;
     padding:3px 7px;
+  }
+}
+</style>
+
+
+<style id="calc-summary-compact-v369">
+/* v369：綜合關鍵價位緊湊化，只縮小留白，不改計算或內容 */
+#calc-summary{
+  padding:12px!important;
+  margin-bottom:14px!important;
+}
+#calc-summary > div:first-child{
+  gap:6px!important;
+  margin-bottom:8px!important;
+  padding-bottom:7px!important;
+}
+#calc-summary > div:nth-child(2){
+  gap:8px!important;
+}
+#calc-summary > div:nth-child(2) > div{
+  padding:9px 11px!important;
+}
+#calc-summary > div:nth-child(2) > div > div:first-child{
+  margin-bottom:2px!important;
+}
+#calc-summary #calc-summary-pressure-distance,
+#calc-summary #calc-summary-support-distance{
+  margin-top:2px!important;
+}
+#calc-summary > div:last-child{
+  margin-top:9px!important;
+  padding-top:8px!important;
+}
+#calc-summary > div:last-child > div:first-child{
+  margin-bottom:6px!important;
+}
+#calc-confluence-list{
+  gap:6px!important;
+}
+@media(min-width:640px){
+  #calc-summary{
+    padding:14px!important;
+    margin-bottom:16px!important;
   }
 }
 </style>
@@ -18440,5 +18483,6 @@ setChkDirection('long');
 -->
 <!-- v367：複製A=破繭而出/月來越好/季不可失；複製B=OBV突破/MACD突破/KD金叉；複製C=營收創高量突破/量價齊揚/一陽指/金包銀。 -->
 <!-- v368：共振區新增「距收盤：上漲/下跌 X 點（%）」顯示，綜合關鍵價位複製同步帶入距離。 -->
+<!-- v369：綜合關鍵價位區塊緊湊化，縮小外框、標題、摘要卡與共振區間距；計算與顯示內容不變。 -->
 </body>
 </html>
