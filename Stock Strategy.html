@@ -5,7 +5,7 @@
 <head>
 <meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
 <title>萊恩起漲手札</title>
-<meta content="367" name="app-version"/>
+<meta content="368" name="app-version"/>
 <script id="startup-performance-bootstrap">
 window.__ryanStartupPerf={start:performance.now(),localReady:0,firstRender:0,cloudStart:0,cloudEnd:0,cloudOk:null};
 </script>
@@ -7610,7 +7610,7 @@ body > #filter-tag-panel.mobile-filter-tag-modal .tag-filter-live-summary,body >
 </div>
 </div>
 <div class="mt-4 pt-3 border-t border-gray-200 dark:border-gray-700/50">
-<div class="flex items-center gap-2 mb-2"><i class="fa-solid fa-layer-group text-amber-500"></i><span class="text-xs font-bold text-gray-700 dark:text-gray-300">共振區</span><span class="text-[10px] text-gray-400">兩種以上公式價位接近</span></div>
+<div class="flex items-center gap-2 mb-2"><i class="fa-solid fa-layer-group text-amber-500"></i><span class="text-xs font-bold text-gray-700 dark:text-gray-300">共振區</span><span class="text-[10px] text-gray-400">兩種以上公式價位接近｜距離以收盤基準</span></div>
 <div class="flex flex-wrap gap-2" id="calc-confluence-list"><span class="text-xs text-gray-400">目前無共振價位</span></div>
 </div>
 </div>
@@ -15127,6 +15127,10 @@ const formatCalcDistance=(value,close,isTX)=>{
     const diff=value-close,pct=close!==0?(diff/close)*100:0,sign=diff>0?'+':'';
     return`${sign}${isTX?Math.round(diff):diff.toFixed(2)}${isTX?' 點':''}（${sign}${pct.toFixed(2)}%）`;
 };
+const formatCalcConfluenceDistance=(value,close,isTX)=>{
+    const diff=value-close,pct=close!==0?(diff/close)*100:0,absDiff=Math.abs(diff),direction=diff>0?'上漲':diff<0?'下跌':'持平',pctSign=pct>0?'+':'';
+    return`${direction} ${isTX?Math.round(absDiff):absDiff.toFixed(2)} 點（${pctSign}${pct.toFixed(2)}%）`;
+};
 const getCalcDataContext=()=>{
     const form=document.getElementById('calc-form'),
         source=form?.dataset.marketSourceSession||'',
@@ -15173,7 +15177,7 @@ const renderSupportSummary=summary=>{
     const contextEl=document.getElementById('calc-summary-context');contextEl.textContent=summary.context.text+(summary.isTX?'｜TX00：整數點':'');contextEl.className=`text-[11px] sm:text-xs leading-relaxed ${summary.context.stale||summary.context.edited?'text-amber-600 dark:text-amber-400':'text-gray-500 dark:text-gray-400'}`;
     const list=document.getElementById('calc-confluence-list');
     if(summary.confluences.length===0){list.innerHTML='<span class="text-xs text-gray-400">目前無共振價位</span>';return;}
-    list.innerHTML=summary.confluences.map(x=>{const isR=x.type==='pressure',sources=x.items.map(i=>`${i.method} ${i.label}`).join('、');return`<span class="inline-flex flex-col rounded-lg border ${isR?'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20':'border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/20'} px-3 py-2" title="${escapeHTML(sources)}"><span class="text-xs font-black ${isR?'tw-red':'tw-green'}">${isR?'壓力':'支撐'} ${formatCalcPrice(x.value,summary.isTX)}｜${x.strength}</span><span class="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">${x.count} 種公式｜${escapeHTML(sources)}</span></span>`;}).join('');
+    list.innerHTML=summary.confluences.map(x=>{const isR=x.type==='pressure',sources=x.items.map(i=>`${i.method} ${i.label}`).join('、'),distance=formatCalcConfluenceDistance(x.value,summary.close,summary.isTX);return`<span class="inline-flex flex-col rounded-lg border ${isR?'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20':'border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/20'} px-3 py-2" title="${escapeHTML(sources)}"><span class="text-xs font-black ${isR?'tw-red':'tw-green'}">${isR?'壓力':'支撐'} ${formatCalcPrice(x.value,summary.isTX)}｜${x.strength}</span><span class="text-[10px] font-bold ${isR?'text-red-600 dark:text-red-300':'text-emerald-600 dark:text-emerald-300'} mt-0.5">距收盤：${distance}</span><span class="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">${x.count} 種公式｜${escapeHTML(sources)}</span></span>`;}).join('');
 };
 const clearSupportPressureResults=()=>{lastSupportSummary=null;document.getElementById('calc-summary')?.classList.add('hidden');['cdp-ah','cdp-nh','cdp-cdp','cdp-nl','cdp-al','pv-r2','pv-r1','pv-pp','pv-s1','pv-s2','gr-191','gr-382','gr-500','gr-618','gr-809','fib-r3','fib-r2','fib-r1','fib-pp','fib-s1','fib-s2','fib-s3'].forEach(id=>{const element=document.getElementById(id);if(element)element.textContent='-';});};
 const calculateSupportPressure=(silent=false)=>{
@@ -15250,7 +15254,7 @@ document.getElementById('btn-copy-calc-compact')?.addEventListener('click',()=>{
             return typeOrder||b.value-a.value;
         });
         t+='共振區:\n';
-        ordered.forEach(x=>{t+=`- ${x.type==='pressure'?'壓力':'支撐'} ${formatCalcPrice(x.value,s.isTX)}｜${x.strength}｜${x.methods.join('+')}\n`;});
+        ordered.forEach(x=>{t+=`- ${x.type==='pressure'?'壓力':'支撐'} ${formatCalcPrice(x.value,s.isTX)}｜距收盤：${formatCalcConfluenceDistance(x.value,s.close,s.isTX)}｜${x.strength}｜${x.methods.join('+')}\n`;});
     }else t+='共振區: 無\n';
     executeCopy(t.trim()+copyFootnote);
 });
@@ -18435,5 +18439,6 @@ setChkDirection('long');
 - revenueHigh 排序同步採相同規則，避免篩選與排序判定不一致。
 -->
 <!-- v367：複製A=破繭而出/月來越好/季不可失；複製B=OBV突破/MACD突破/KD金叉；複製C=營收創高量突破/量價齊揚/一陽指/金包銀。 -->
+<!-- v368：共振區新增「距收盤：上漲/下跌 X 點（%）」顯示，綜合關鍵價位複製同步帶入距離。 -->
 </body>
 </html>
